@@ -66,7 +66,25 @@ namespace _88243020270_NguyenHoangKhuong.Controllers
                 return NotFound();
             }
 
-            return View(movie);
+            var relatedMovies = await _context.Movies
+                .Include(m => m.GenreObj)
+                .Where(m => m.GenreID == movie.GenreID && m.ID != movie.ID)
+                .OrderByDescending(m => m.Rated)
+                .ThenByDescending(m => m.ReleaseDate)
+                .Take(4)
+                .ToListAsync();
+
+            var genreMovieCount = await _context.Movies
+                .CountAsync(m => m.GenreID == movie.GenreID);
+
+            var viewModel = new MovieDetailsViewModel
+            {
+                Movie = movie,
+                RelatedMovies = relatedMovies,
+                GenreMovieCount = genreMovieCount
+            };
+
+            return View(viewModel);
         }
 
         // GET: Movies/Create
@@ -194,9 +212,14 @@ namespace _88243020270_NguyenHoangKhuong.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // GET: Movies/AddToCart/5
-        public async Task<IActionResult> AddToCart(int? id)
+        // GET/POST: Movies/AddToCart/5?quantity=1
+        public async Task<IActionResult> AddToCart(int? id, int quantity = 1)
         {
+            if (quantity < 1)
+            {
+                quantity = 1;
+            }
+
             var hoaDon = HttpContext.Session.Get<HoaDon>("HoaDon") ?? new HoaDon
             {
                 NgayLap = DateTime.Now,
@@ -215,16 +238,21 @@ namespace _88243020270_NguyenHoangKhuong.Controllers
                         {
                             MaMovie = movie.ID,
                             MovieObj = movie,
-                            SoLuong = 1
+                            SoLuong = quantity
                         });
                     }
                     else
                     {
-                        item.SoLuong++;
+                        item.SoLuong += quantity;
                     }
 
                     hoaDon.TongTien = hoaDon.ChiTietHoaDons.Sum(c => (c.MovieObj?.Price ?? 0) * c.SoLuong);
                     HttpContext.Session.Set("HoaDon", hoaDon);
+                }
+
+                if (HttpMethods.IsPost(Request.Method))
+                {
+                    return RedirectToAction(nameof(AddToCart));
                 }
             }
 

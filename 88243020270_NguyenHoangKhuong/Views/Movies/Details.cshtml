@@ -1,66 +1,207 @@
-@model _88243020270_NguyenHoangKhuong.Models.Movie
+@model _88243020270_NguyenHoangKhuong.Models.MovieDetailsViewModel
 
 @{
-    ViewData["Title"] = "Details";
+    var movie = Model.Movie;
+    var genreName = !string.IsNullOrWhiteSpace(movie.GenreObj?.Name)
+        ? movie.GenreObj.Name
+        : (!string.IsNullOrWhiteSpace(movie.Genre) ? movie.Genre : "Chưa phân loại");
+    var posterPath = string.IsNullOrWhiteSpace(movie.PicturePath) ? "/images/no-image.jpg" : movie.PicturePath;
+    ViewData["Title"] = movie.Title;
 }
 
-<h1>Details</h1>
+<div class="movie-detail-page">
+    <nav aria-label="breadcrumb" class="movie-breadcrumb-wrap mb-4">
+        <ol class="breadcrumb movie-breadcrumb mb-0">
+            <li class="breadcrumb-item">
+                <a asp-controller="Movies" asp-action="Index">Trang chủ</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a asp-controller="Movies" asp-action="Index">Phim</a>
+            </li>
+            <li class="breadcrumb-item">
+                <span>@genreName</span>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">@movie.Title</li>
+        </ol>
+    </nav>
 
-<div>
-    <h4>Movie</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Title)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Title)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Summary)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Summary)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ReleaseDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ReleaseDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Genre)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Genre)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.GenreObj)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.GenreObj.Name)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Price)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Price)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Rated)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Rated)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PicturePath)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PicturePath)
-        </dd>
-    </dl>
+    <section class="movie-detail-shell">
+        <div class="row g-4 g-lg-5 align-items-start">
+            <!-- Cột trái: Poster -->
+            <div class="col-12 col-lg-5">
+                <div class="movie-detail-poster-card">
+                    <img src="@posterPath" alt="@movie.Title" class="movie-detail-poster" />
+                    <span class="movie-detail-badge movie-detail-badge-genre">@genreName</span>
+                    <span class="movie-detail-badge movie-detail-badge-rating">@movie.Rated/5</span>
+                </div>
+            </div>
+
+            <!-- Cột phải: Thông tin chi tiết & đặt mua -->
+            <div class="col-12 col-lg-7">
+                <div class="movie-detail-info">
+                    <div class="movie-detail-kicker">
+                        <span class="detail-genre-pill">@genreName</span>
+                        <span class="detail-genre-count">@Model.GenreMovieCount phim cùng thể loại</span>
+                    </div>
+
+                    <h1 class="movie-detail-title">@movie.Title</h1>
+
+                    <div class="movie-detail-price-box">
+                        <span class="movie-detail-price-label">Giá bán</span>
+                        <div class="movie-detail-price-value">@movie.Price.ToString("N0") VNĐ</div>
+                    </div>
+
+                    <div class="movie-detail-specs">
+                        <div class="spec-item">
+                            <span class="spec-label">Mã phim</span>
+                            <span class="spec-value">#@movie.ID</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Ngày phát hành</span>
+                            <span class="spec-value">@movie.ReleaseDate.ToString("dd/MM/yyyy")</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Thể loại</span>
+                            <span class="spec-value">@genreName</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Đánh giá</span>
+                            <span class="spec-value">@movie.Rated / 5</span>
+                        </div>
+                    </div>
+
+                    <div class="movie-detail-description">
+                        <h2 class="detail-section-label">Nội dung phim</h2>
+                        @if (string.IsNullOrWhiteSpace(movie.Summary))
+                        {
+                            <p class="detail-summary-text text-muted">Chưa có mô tả chi tiết cho bộ phim này.</p>
+                        }
+                        else
+                        {
+                            <p class="detail-summary-text">@movie.Summary</p>
+                        }
+                    </div>
+
+                    <form asp-controller="Movies" asp-action="AddToCart" method="post" class="movie-purchase-form">
+                        <input type="hidden" name="id" value="@movie.ID" />
+
+                        <div class="purchase-controls">
+                            <div class="quantity-field">
+                                <label for="movieQuantity" class="quantity-label">Số lượng</label>
+                                <div class="quantity-stepper">
+                                    <button type="button" class="qty-btn" id="qtyDecrease" aria-label="Giảm số lượng">-</button>
+                                    <input type="number"
+                                           id="movieQuantity"
+                                           name="quantity"
+                                           value="1"
+                                           min="1"
+                                           max="99"
+                                           class="qty-input"
+                                           required />
+                                    <button type="button" class="qty-btn" id="qtyIncrease" aria-label="Tăng số lượng">+</button>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-detail-buy">
+                                Thêm vào giỏ hàng
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="movie-admin-actions">
+                        <a asp-controller="Movies" asp-action="Edit" asp-route-id="@movie.ID" class="btn-detail-secondary">
+                            Chỉnh sửa
+                        </a>
+                        <a asp-controller="Movies" asp-action="Index" class="btn-detail-ghost">
+                            Quay lại danh sách
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Phim cùng thể loại -->
+    <section class="related-movies-section mt-5">
+        <div class="related-movies-header">
+            <div>
+                <h2 class="related-movies-title">Phim cùng thể loại</h2>
+                <p class="related-movies-subtitle mb-0">
+                    Khám phá thêm các tựa phim thuộc thể loại @genreName
+                </p>
+            </div>
+            <a asp-controller="Movies" asp-action="Index" class="related-view-all">Xem tất cả phim</a>
+        </div>
+
+        @if (!Model.RelatedMovies.Any())
+        {
+            <div class="related-empty-box">
+                Hiện chưa có phim nào khác trong thể loại <strong>@genreName</strong>.
+            </div>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+                @foreach (var related in Model.RelatedMovies)
+                {
+                    var relatedPoster = string.IsNullOrWhiteSpace(related.PicturePath) ? "/images/no-image.jpg" : related.PicturePath;
+                    var relatedGenre = !string.IsNullOrWhiteSpace(related.GenreObj?.Name) ? related.GenreObj.Name : related.Genre;
+
+                    <div class="col">
+                        <article class="related-movie-card h-100 d-flex flex-column">
+                            <div class="related-poster-wrap">
+                                <a asp-controller="Movies" asp-action="Details" asp-route-id="@related.ID" class="movie-poster-link" aria-label="Xem chi tiết phim @related.Title">
+                                    <img src="@relatedPoster" alt="@related.Title" class="related-poster" loading="lazy" />
+                                </a>
+                                <span class="related-rating-badge">@related.Rated/5</span>
+                            </div>
+                            <div class="related-card-body">
+                                <div class="related-genre-label">@relatedGenre</div>
+                                <h3 class="related-card-title">
+                                    <a asp-controller="Movies" asp-action="Details" asp-route-id="@related.ID" class="movie-title-link">@related.Title</a>
+                                </h3>
+                                <div class="related-card-footer">
+                                    <span class="related-date">@related.ReleaseDate.ToString("dd/MM/yyyy")</span>
+                                    <span class="related-price">@related.Price.ToString("N0") VNĐ</span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+    </section>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.ID">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const qtyInput = document.getElementById('movieQuantity');
+            const decreaseBtn = document.getElementById('qtyDecrease');
+            const increaseBtn = document.getElementById('qtyIncrease');
+
+            if (!qtyInput || !decreaseBtn || !increaseBtn) return;
+
+            function normalizeQuantity(val) {
+                const parsed = parseInt(val, 10);
+                if (isNaN(parsed) || parsed < 1) return 1;
+                if (parsed > 99) return 99;
+                return parsed;
+            }
+
+            decreaseBtn.addEventListener('click', function () {
+                const current = normalizeQuantity(qtyInput.value);
+                qtyInput.value = Math.max(1, current - 1);
+            });
+
+            increaseBtn.addEventListener('click', function () {
+                const current = normalizeQuantity(qtyInput.value);
+                qtyInput.value = Math.min(99, current + 1);
+            });
+
+            qtyInput.addEventListener('change', function () {
+                qtyInput.value = normalizeQuantity(qtyInput.value);
+            });
+        })();
+    </script>
+}

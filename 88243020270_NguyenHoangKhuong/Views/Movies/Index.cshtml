@@ -35,8 +35,10 @@ else
             <div class="col-12 col-sm-6 col-lg-4">
                 <article class="movie-card h-100 d-flex flex-column">
                     <div class="movie-poster-wrap">
-                        <img src="@(string.IsNullOrEmpty(item.PicturePath) ? "/images/no-image.jpg" : item.PicturePath)"
-                             class="movie-poster" alt="@item.Title" loading="lazy" />
+                        <a asp-controller="Movies" asp-action="Details" asp-route-id="@item.ID" class="movie-poster-link" aria-label="Xem chi tiết phim @item.Title">
+                            <img src="@(string.IsNullOrEmpty(item.PicturePath) ? "/images/no-image.jpg" : item.PicturePath)"
+                                 class="movie-poster" alt="@item.Title" loading="lazy" />
+                        </a>
                         <span class="movie-genre-badge">
                             <i class="bi bi-tag-fill me-1 text-info"></i>@(item.GenreObj?.Name ?? item.Genre)
                         </span>
@@ -46,7 +48,9 @@ else
                     </div>
 
                     <div class="movie-card-body">
-                        <h5 class="movie-title">@item.Title</h5>
+                        <h5 class="movie-title">
+                            <a asp-controller="Movies" asp-action="Details" asp-route-id="@item.ID" class="movie-title-link">@item.Title</a>
+                        </h5>
                         <p class="movie-summary">@item.Summary</p>
 
                         <div class="movie-meta">

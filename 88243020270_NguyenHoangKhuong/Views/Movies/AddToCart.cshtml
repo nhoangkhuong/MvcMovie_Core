@@ -1,0 +1,59 @@
+@model _88243020270_NguyenHoangKhuong.Models.HoaDon
+
+@{
+    ViewData["Title"] = "Giỏ hàng";
+}
+
+<h2>Giỏ hàng của bạn</h2>
+
+@if (Model == null || Model.ChiTietHoaDons == null || !Model.ChiTietHoaDons.Any())
+{
+    <div class="alert alert-info">
+        Giỏ hàng hiện đang trống.
+    </div>
+    <a asp-action="Index" class="btn btn-primary">Tiếp tục mua sắm</a>
+}
+else
+{
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Hình ảnh</th>
+                <th>Tên phim</th>
+                <th>Đơn giá</th>
+                <th>Số lượng</th>
+                <th>Thành tiền</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.ChiTietHoaDons)
+            {
+                <tr>
+                    <td style="width: 100px;">
+                        <img src="@(string.IsNullOrEmpty(item.MovieObj?.PicturePath) ? "/images/no-image.jpg" : item.MovieObj.PicturePath)"
+                             alt="@item.MovieObj?.Title" class="img-thumbnail" style="max-height: 70px;" />
+                    </td>
+                    <td>@item.MovieObj?.Title</td>
+                    <td>@item.MovieObj?.Price.ToString("N0") VNĐ</td>
+                    <td>@item.SoLuong</td>
+                    <td>@(((item.MovieObj?.Price ?? 0) * item.SoLuong).ToString("N0")) VNĐ</td>
+                    <td>
+                        <a asp-action="RemoveFromCart" asp-route-maMovies="@item.MaMovie" class="btn btn-danger btn-sm">Remove</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="table-secondary fw-bold">
+                <td colspan="4" class="text-end">Total:</td>
+                <td colspan="2">@Model.TongTien.ToString("N0") VNĐ</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="d-flex gap-2 mt-3">
+        <a asp-action="Index" class="btn btn-secondary">Continue shopping</a>
+        <a asp-action="Checkout" class="btn btn-success">Checkout now</a>
+    </div>
+}

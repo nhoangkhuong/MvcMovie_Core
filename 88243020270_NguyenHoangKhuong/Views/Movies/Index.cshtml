@@ -1,0 +1,80 @@
+@model IEnumerable<_88243020270_NguyenHoangKhuong.Models.Movie>
+
+@{
+    ViewData["Title"] = "Danh sách phim";
+}
+
+<section class="cinema-hero">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+        <div>
+            <div class="cinema-hero-badge">
+                <i class="bi bi-stars"></i> Cửa hàng phim bản quyền trực tuyến
+            </div>
+            <h2>88243020270 - Nguyễn Hoàng Khương</h2>
+            <p>Khám phá bộ sưu tập phim điện ảnh đặc sắc đa thể loại với chất lượng cao, đặt mua nhanh chóng và nhận xác nhận đơn hàng tức thì.</p>
+        </div>
+        <a asp-action="Create" class="btn-hero-create">
+            <i class="bi bi-plus-circle-fill fs-5"></i>
+            <span>Thêm phim mới</span>
+        </a>
+    </div>
+</section>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info d-flex align-items-center gap-2 rounded-4 shadow-sm border-0 p-4">
+        <i class="bi bi-info-circle-fill fs-4"></i>
+        <div>Chưa có bộ phim nào trong cửa hàng. Hãy bấm <strong>Thêm phim mới</strong> để bắt đầu!</div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col-12 col-sm-6 col-lg-4">
+                <article class="movie-card h-100 d-flex flex-column">
+                    <div class="movie-poster-wrap">
+                        <img src="@(string.IsNullOrEmpty(item.PicturePath) ? "/images/no-image.jpg" : item.PicturePath)"
+                             class="movie-poster" alt="@item.Title" loading="lazy" />
+                        <span class="movie-genre-badge">
+                            <i class="bi bi-tag-fill me-1 text-info"></i>@(item.GenreObj?.Name ?? item.Genre)
+                        </span>
+                        <span class="movie-rating-badge">
+                            <i class="bi bi-star-fill"></i> @item.Rated/5
+                        </span>
+                    </div>
+
+                    <div class="movie-card-body">
+                        <h5 class="movie-title">@item.Title</h5>
+                        <p class="movie-summary">@item.Summary</p>
+
+                        <div class="movie-meta">
+                            <span>
+                                <i class="bi bi-calendar3 me-1"></i>@item.ReleaseDate.ToString("dd/MM/yyyy")
+                            </span>
+                            <span class="movie-price">@item.Price.ToString("N0") VNĐ</span>
+                        </div>
+
+                        <div class="movie-actions">
+                            <a asp-action="AddToCart" asp-route-id="@item.ID" class="btn-buy-movie">
+                                <i class="bi bi-cart-plus-fill"></i> Mua
+                            </a>
+                            <div class="movie-icon-actions">
+                                <a asp-action="Details" asp-route-id="@item.ID" class="movie-icon-btn btn-detail" title="Chi tiết">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@item.ID" class="movie-icon-btn btn-edit" title="Sửa">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.ID" class="movie-icon-btn btn-delete" title="Xóa">
+                                    <i class="bi bi-trash3"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}

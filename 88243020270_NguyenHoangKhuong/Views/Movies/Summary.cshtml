@@ -1,0 +1,13 @@
+@model _88243020270_NguyenHoangKhuong.Models.HoaDon
+
+@{
+    int totalItems = Model?.ChiTietHoaDons?.Sum(c => c.SoLuong) ?? 0;
+    decimal totalAmount = Model?.TongTien ?? 0;
+}
+
+<a class="cart-pill-btn" asp-controller="Movies" asp-action="AddToCart" title="Xem giỏ hàng của bạn">
+    <i class="bi bi-cart3 fs-6 text-warning"></i>
+    <span class="cart-count-badge">@totalItems</span>
+    <span class="d-none d-xl-inline text-light opacity-75">Giỏ hàng:</span>
+    <span class="cart-total-text">@totalAmount.ToString("N0") VNĐ</span>
+</a>

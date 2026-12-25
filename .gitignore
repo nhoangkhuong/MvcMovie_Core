@@ -1,0 +1,13 @@
+bin/
+obj/
+publish/
+.vs/
+.vscode/
+.DS_Store
+*.user
+*.suo
+*.db
+*.zip
+*.docx
+**/appsettings.json
+!**/appsettings.example.json

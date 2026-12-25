@@ -8,7 +8,7 @@
 | **Sinh viên thực hiện** | Nguyễn Hoàng Khương – MSSV: `88243020270` |
 | **Trường** | Trường Đại học Kinh tế TP.HCM (UEH) |
 | **Link Demo (Somee)** | http://uehptudw88243020270.somee.com |
-| **GitHub Repository** | https://github.com/nhoangkhuong/MvcMovie_Core. |
+| **GitHub Repository** | https://github.com/nhoangkhuong/MvcMovie_Core |
 
 ## Công nghệ sử dụng
 
@@ -73,8 +73,8 @@
 ### 1. Clone repository
 
 ```bash
-git clone https://github.com/nhoangkhuong/MvcMovie_Core..git
-cd MvcMovie_Core./88243020270_NguyenHoangKhuong
+git clone https://github.com/nhoangkhuong/MvcMovie_Core.git
+cd MvcMovie_Core/88243020270_NguyenHoangKhuong
 ```
 
 ### 2. Tạo file cấu hình `appsettings.json`
